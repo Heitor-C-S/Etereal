@@ -19,6 +19,9 @@ from gui.main_window.ui_main_window import UI_MainWindow
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
+
+        self.setWindowTitle("Etereal")
+        # setup ui
         self.ui = UI_MainWindow()
         self.ui.setup_ui(self)
         self.show()
