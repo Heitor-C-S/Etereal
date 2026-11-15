@@ -7,6 +7,9 @@
 
 from qt_core import *
 
+# import camera handler
+from app.camera_handler import *
+
 class UI_MainWindow(object):
     def setup_ui(self, parent):
         if not parent.objectName():
@@ -29,9 +32,21 @@ class UI_MainWindow(object):
         self.left_menu.setStyleSheet("background-color: #44475a")
         self.left_menu.setMaximumHeight(50)
 
+
         # content
         self.content = QFrame()
         self.content.setStyleSheet("background-color: #282a36")
+
+        # set content layout
+        self.content_layout = QVBoxLayout(self.content)
+        self.content_layout.setContentsMargins(0, 0, 0, 0)
+        self.content_layout.setSpacing(0)
+
+        # setup camera handler
+        self.camera_handler = CameraHandler()
+
+        # add camera video widget to content layout 
+        self.content_layout.addWidget(self.camera_handler._videoWidget)
 
         # add widgets to app
         self.main_layout.addWidget(self.left_menu)
