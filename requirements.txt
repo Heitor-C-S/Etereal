@@ -1,0 +1,5 @@
+PySide6
+opencv-python
+cv2PySide6
+sys
+os
