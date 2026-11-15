@@ -3,3 +3,4 @@ opencv-python
 cv2PySide6
 sys
 os
+araviq6
