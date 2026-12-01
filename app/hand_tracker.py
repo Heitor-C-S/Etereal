@@ -15,7 +15,7 @@ HAND_CONNECTIONS = [
 ]
 
 class HandTracker:
-    def __init__(self, num_hands=2, min_confidence=0.7):
+    def __init__(self, num_hands=2, min_confidence=0.5):
         # localizando o arquivo hand_landmarker dentro do diretorio atual
         base_dir = os.path.dirname(os.path.abspath(__file__)) 
         model_path = os.path.join(base_dir, "hand_landmarker.task")
@@ -23,22 +23,34 @@ class HandTracker:
         base_options = python.BaseOptions(model_asset_path=model_path)
         options = vision.HandLandmarkerOptions(
             base_options = base_options,
-            running_mode = vision.RunningMode.IMAGE,
+            running_mode = vision.RunningMode.VIDEO,
             num_hands = num_hands,
             min_hand_detection_confidence=min_confidence,
             min_hand_presence_confidence=min_confidence,
             min_tracking_confidence=min_confidence,
         )
         self.detector = vision.HandLandmarker.create_from_options(options)
+        self._start_time = time.monotonic()
+        self._last_timestamp_ms = -1
+
+    def _next_timestamp_ms(self) -> int:
+        elapsed_ms = int((time.monotonic() - self._start_time) * 1000)
+        if elapsed_ms <= self._last_timestamp_ms:
+            elapsed_ms = self._last_timestamp_ms + 1
+        self._last_timestamp_ms = elapsed_ms
+        return elapsed_ms
 
     def process_frame(self, frame: np.ndarray, draw: bool = True) -> np.ndarray:
-
         
         h,w, _ = frame.shape
+        timestamp_ms = self._next_timestamp_ms()
 
         rgb_frame = np.ascontiguousarray(frame)
         mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb_frame)
-        results = self.detector.detect(mp_image)
+        results = self.detector.detect_for_video(mp_image, timestamp_ms)
+
+        rgb_frame = cv2.flip(rgb_frame, 1)  # Flip the frame horizontally
+
 
         if draw and results.hand_landmarks:
             for hand_landmarks in results.hand_landmarks:

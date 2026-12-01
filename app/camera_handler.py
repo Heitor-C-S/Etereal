@@ -25,14 +25,12 @@ from app.hand_tracker import *
 class ProcessWorker(VideoFrameWorker):
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.tracker = HandTracker(num_hands=2, min_confidence=0.7)
+        self.tracker = HandTracker(num_hands=2, min_confidence=0.5)
 
     def processArray(self, array: np.ndarray) -> np.ndarray:
         
-        flipped_frame = cv2.flip(array, 1)  # Flip the frame horizontally
-        tracked_frame = self.tracker.process_frame(flipped_frame, draw=True)
-        return tracked_frame
-        
+        tracked_frame = self.tracker.process_frame(array, draw=True)
+        return tracked_frame        
         
 class CameraHandler(QObject):
     def __init__(self, parent=None):
