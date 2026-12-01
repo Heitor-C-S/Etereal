@@ -1,6 +1,9 @@
 PySide6
 opencv-python
 cv2PySide6
+cv2
 sys
 os
+numpy
 araviq6
+mediapipe
