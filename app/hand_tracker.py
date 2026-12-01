@@ -1,17 +1,21 @@
 import os
 import cv2 
+import time
+from matplotlib import category
 import mediapipe as mp 
 import numpy as np
 from mediapipe.tasks import python
 from mediapipe.tasks.python import vision
 
+Connections = vision.HandLandmarksConnections
+
 HAND_CONNECTIONS = [ 
-    (0, 1), (1, 2), (2, 3), (3, 4),        # Polegar
-    (0, 5), (5, 6), (6, 7), (7, 8),        # Indicador
-    (5, 9), (9, 10), (10, 11), (11, 12),   # Médio
-    (9, 13), (13, 14), (14, 15), (15, 16), # Anelar
-    (13, 17), (17, 18), (18, 19), (19, 20),# Mínimo
-    (0, 17)                                # Base da palma
+    Connections.HAND_THUMB_CONNECTIONS,        # Polegar
+    Connections.HAND_INDEX_FINGER_CONNECTIONS,  # Indicador
+    Connections.HAND_MIDDLE_FINGER_CONNECTIONS, # Médio
+    Connections.HAND_RING_FINGER_CONNECTIONS,   # Anelar
+    Connections.HAND_PINKY_FINGER_CONNECTIONS,  # Mínimo
+    Connections.HAND_PALM_CONNECTIONS           # Base da palma
 ]
 
 class HandTracker:
@@ -53,13 +57,16 @@ class HandTracker:
 
 
         if draw and results.hand_landmarks:
-            for hand_landmarks in results.hand_landmarks:
-                points = [(int(lm.x * w), int(lm.y * h)) for lm in hand_landmarks]
+            for i, hand_landmarks in enumerate(results.hand_landmarks):
+                points = [(int((lm.x * -1) * w + w), int(lm.y * h)) for lm in hand_landmarks]
+                hand_box = cv2.boundingRect(np.array(points))
 
-                for start_index, end_index in HAND_CONNECTIONS:
-                    cv2.line(rgb_frame, points[start_index], points[end_index], (240,20,240),2)
+                # cv2.rectangle(rgb_frame, (hand_box[0], hand_box[1]), (hand_box[0] + hand_box[2], hand_box[1] + hand_box[3]), (20, 200, 20), 1)
+                cv2.putText(rgb_frame, f"{results.handedness[i][0].category_name}", (hand_box[0] + hand_box[2] // 2, hand_box[1] - 20), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (250, 30, 250), 2)
                 for index, (cx, cy) in enumerate(points):
-                    cv2.circle(rgb_frame, (cx, cy), 4, (255,255,255), -1)
-                    cv2.putText(rgb_frame, str(index), (cx,cy), cv2.FONT_HERSHEY_COMPLEX, 0.7, (20,200,20), 1)
-
+                    cv2.circle(rgb_frame, (cx, cy), 4, (255,55,255), -1)
+                #    cv2.putText(rgb_frame, str(index), (cx,cy), cv2.FONT_HERSHEY_COMPLEX, 0.7, (20,200,20), 1)
+                # for fingers in HAND_CONNECTIONS:
+                #    for i in range(len(fingers)):
+                #        cv2.line(rgb_frame, points[fingers[i].start], points[fingers[i].end], (200,20,200), 2)
         return rgb_frame
